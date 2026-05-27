@@ -631,6 +631,23 @@ services:
           --password admin || true &&
         superset init
     restart: "no"
+  streamlit-alert:
+    build:
+      context: ./streamlit-alert
+    environment:
+      CLICKHOUSE_HOST: clickhouse
+      CLICKHOUSE_PORT: "8123"
+      CLICKHOUSE_DATABASE: traffic_analytics
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: ""
+    ports:
+      - "8501:8501"
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+      kafka-topic-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
 
 volumes:
   airflow-logs:
